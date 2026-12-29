@@ -18,14 +18,15 @@ import {
   AlertCircle,
   Search,
   RefreshCw,
+  Cloud,
 } from "lucide-react";
 import type { OutfitCategory, OutfitItem, MediaType } from "@/lib/types";
 import { OUTFIT_CATEGORIES } from "@/lib/site-config";
 import {
-  getAllOutfits,
+  getOutfitsWithMeta,
   saveOutfit,
   deleteOutfit,
-  fileToDataUrl,
+  uploadMedia,
   createOutfitId,
   replaceAllOutfits,
   seedDefaults,
@@ -73,6 +74,8 @@ export default function AdminStudioPage() {
   const [authError, setAuthError] = useState("");
 
   const [outfits, setOutfits] = useState<OutfitItem[]>([]);
+  const [cloudConfigured, setCloudConfigured] = useState(false);
+  const [uploadingMedia, setUploadingMedia] = useState(false);
   const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [isDragging, setIsDragging] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -110,8 +113,9 @@ export default function AdminStudioPage() {
   }, [unlocked]);
 
   async function loadOutfits() {
-    const data = await getAllOutfits();
-    setOutfits(data);
+    const res = await getOutfitsWithMeta();
+    setOutfits(res.items);
+    setCloudConfigured(res.cloudinaryConfigured);
   }
 
   function showToast(type: "success" | "error", text: string) {
@@ -168,7 +172,6 @@ export default function AdminStudioPage() {
       return;
     }
 
-    // Warn on huge videos (> 45MB) for browser storage comfort
     if (file.size > 45 * 1024 * 1024) {
       showToast(
         "error",
@@ -177,19 +180,25 @@ export default function AdminStudioPage() {
       return;
     }
 
+    setUploadingMedia(true);
     try {
-      const dataUrl = await fileToDataUrl(file);
+      const result = await uploadMedia(file, cloudConfigured);
       setForm((prev) => ({
         ...prev,
-        mediaType: isVideo ? "video" : "image",
-        mediaUrl: dataUrl,
+        mediaType: result.mediaType,
+        mediaUrl: result.mediaUrl,
       }));
       showToast(
         "success",
-        `${isVideo ? "Video" : "Photo"} ready — click Save Outfit to publish.`
+        `${isVideo ? "Video" : "Photo"} ${
+          result.uploadedToCloud ? "uploaded to Cloudinary" : "ready"
+        } — click Publish to Lookbook.`
       );
-    } catch {
-      showToast("error", "Could not read that file. Please try another one.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Could not upload that file.";
+      showToast("error", msg);
+    } finally {
+      setUploadingMedia(false);
     }
   }
 
@@ -232,7 +241,7 @@ export default function AdminStudioPage() {
         featured: form.featured,
         createdAt: new Date().toISOString(),
       };
-      await saveOutfit(item);
+      await saveOutfit(item, cloudConfigured);
       await loadOutfits();
       showToast(
         "success",
@@ -241,8 +250,9 @@ export default function AdminStudioPage() {
           : `"${item.name}" published to your Lookbook!`
       );
       setForm(EMPTY_FORM);
-    } catch {
-      showToast("error", "Could not save outfit. Please try again.");
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Could not save outfit. Please try again.";
+      showToast("error", msg);
     } finally {
       setSaving(false);
     }
@@ -266,15 +276,25 @@ export default function AdminStudioPage() {
   }
 
   async function handleDelete(item: OutfitItem) {
-    await deleteOutfit(item.id);
-    await loadOutfits();
-    if (form.id === item.id) setForm(EMPTY_FORM);
-    showToast("success", `Removed "${item.name}".`);
+    try {
+      await deleteOutfit(item.id, cloudConfigured);
+      await loadOutfits();
+      if (form.id === item.id) setForm(EMPTY_FORM);
+      showToast("success", `Removed "${item.name}".`);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Could not delete outfit.";
+      showToast("error", msg);
+    }
   }
 
   async function handleToggleFestive(item: OutfitItem) {
-    await saveOutfit({ ...item, festive: !item.festive });
-    await loadOutfits();
+    try {
+      await saveOutfit({ ...item, festive: !item.festive }, cloudConfigured);
+      await loadOutfits();
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Could not update outfit.";
+      showToast("error", msg);
+    }
   }
 
   function handleExportJson() {
@@ -440,11 +460,25 @@ export default function AdminStudioPage() {
               View Live Site
             </Link>
             <div>
-              <h1 className="font-display text-xl text-ivory leading-none">
-                Owambe <span className="italic gold-text">Admin Studio</span>
-              </h1>
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="font-display text-xl text-ivory leading-none">
+                  Owambe <span className="italic gold-text">Admin Studio</span>
+                </h1>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-medium border ${
+                    cloudConfigured
+                      ? "bg-emerald/40 border-emerald/80 text-ivory"
+                      : "bg-gold/10 border-gold/30 text-gold-light"
+                  }`}
+                >
+                  <Cloud className="w-3 h-3" />
+                  {cloudConfigured ? "Cloudinary Live" : "Local Preview"}
+                </span>
+              </div>
               <p className="text-[11px] text-sand mt-1">
-                Upload photos, videos &amp; social links directly to the Lookbook
+                {cloudConfigured
+                  ? "Uploads sync globally to all visitors via Cloudinary."
+                  : "Add CLOUDINARY_* keys in .env / Vercel to sync across all devices."}
               </p>
             </div>
           </div>
@@ -565,7 +599,17 @@ export default function AdminStudioPage() {
                     : "border-gold/25 bg-surface/60 hover:border-gold/60"
                 }`}
               >
-                {form.mediaUrl ? (
+                {uploadingMedia ? (
+                  <div className="space-y-3">
+                    <div className="skeleton-gold mx-auto w-14 h-14 rounded-2xl border border-gold/40" />
+                    <p className="font-display text-xl text-ivory">
+                      Uploading...
+                    </p>
+                    <p className="text-xs text-sand">
+                      Saving your media securely.
+                    </p>
+                  </div>
+                ) : form.mediaUrl ? (
                   form.mediaType === "video" ? (
                     <video
                       src={form.mediaUrl}

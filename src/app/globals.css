@@ -82,9 +82,31 @@
   animation: floatSparkle var(--dur, 7s) ease-in-out var(--delay, 0s) infinite;
 }
 
+/* Silky champagne-gold skeleton shimmer */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-gold {
+  background: linear-gradient(
+    90deg,
+    rgba(28, 22, 19, 0.95) 20%,
+    rgba(212, 175, 114, 0.14) 50%,
+    rgba(28, 22, 19, 0.95) 80%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.65s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-marquee,
-  .sparkle-dot {
+  .sparkle-dot,
+  .skeleton-gold {
     animation: none;
   }
 }

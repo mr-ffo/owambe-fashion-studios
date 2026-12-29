@@ -8,10 +8,12 @@ import { TestimonialsSection } from "@/components/TestimonialsSection";
 import { SocialSection } from "@/components/SocialSection";
 import { Footer } from "@/components/Footer";
 import { WhatsAppFloat } from "@/components/WhatsAppFloat";
+import { AtelierLoader } from "@/components/AtelierLoader";
 
 export default function HomePage() {
   return (
     <>
+      <AtelierLoader />
       <Header />
       <main>
         <Hero />

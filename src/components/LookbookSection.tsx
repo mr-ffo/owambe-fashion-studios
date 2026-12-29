@@ -23,6 +23,7 @@ import { Tilt3DCard } from "./Tilt3DCard";
 
 export function LookbookSection() {
   const [outfits, setOutfits] = useState<OutfitItem[]>([]);
+  const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<"All" | OutfitCategory>(
     "All"
   );
@@ -31,8 +32,12 @@ export function LookbookSection() {
   useEffect(() => {
     let mounted = true;
     const load = async () => {
-      const data = await getAllOutfits();
-      if (mounted) setOutfits(data);
+      try {
+        const data = await getAllOutfits();
+        if (mounted) setOutfits(data);
+      } finally {
+        if (mounted) setLoading(false);
+      }
     };
     load();
     window.addEventListener("owambe:outfits-updated", load);
@@ -97,7 +102,23 @@ export function LookbookSection() {
         </div>
 
         {/* Grid */}
-        {filtered.length === 0 ? (
+        {loading ? (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6" aria-busy="true">
+            {[0, 1, 2, 3].map((idx) => (
+              <div
+                key={idx}
+                className="rounded-3xl overflow-hidden bg-surface border border-gold/15 p-3 space-y-3 shadow-card"
+              >
+                <div className="skeleton-gold aspect-[3/4] w-full rounded-2xl" />
+                <div className="px-2 space-y-2.5 pb-2">
+                  <div className="skeleton-gold h-5 w-4/5 rounded-full" />
+                  <div className="skeleton-gold h-3.5 w-2/3 rounded-full" />
+                  <div className="skeleton-gold h-9 w-full rounded-full mt-2" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="glass-panel rounded-3xl p-12 text-center">
             <p className="font-display text-2xl text-ivory mb-2">
               No pieces in &ldquo;{selectedCategory}&rdquo; yet
