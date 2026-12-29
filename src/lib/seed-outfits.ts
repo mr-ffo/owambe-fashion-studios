@@ -61,4 +61,19 @@ export const SEED_OUTFITS: OutfitItem[] = [
     festive: false,
     createdAt: "2026-12-12T10:00:00.000Z",
   },
+  {
+    id: "seed-studio-reel",
+    name: "Owambe Runway Reel — Live Fitting",
+    category: "Ready-to-Wear",
+    price: "From $65",
+    description:
+      "Watch our bespoke tailoring in motion—real studio craftsmanship highlighting fit, drape, and movement for festive celebrations.",
+    fabric: "Custom Bespoke Finish",
+    mediaType: "video",
+    mediaUrl: "/videos/studio-showcase.mp4",
+    socialVideoUrl: "https://www.tiktok.com/@owambe_fashion_studio",
+    featured: true,
+    festive: true,
+    createdAt: "2026-12-22T10:00:00.000Z",
+  },
 ];

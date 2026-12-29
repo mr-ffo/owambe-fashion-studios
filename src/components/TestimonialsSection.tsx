@@ -50,9 +50,11 @@ export function TestimonialsSection() {
               </div>
 
               <footer className="flex items-center gap-4 pt-5 border-t border-gold/12">
-                <div className="w-12 h-12 rounded-full bg-gold-gradient text-obsidian font-display font-bold text-base flex items-center justify-center shrink-0">
-                  {t.initials}
-                </div>
+                <img
+                  src={t.avatar}
+                  alt={t.name}
+                  className="w-12 h-12 rounded-full object-cover border border-gold/40 shrink-0 bg-obsidian"
+                />
                 <div>
                   <p className="font-display text-lg text-ivory">{t.name}</p>
                   <p className="text-xs text-sand">

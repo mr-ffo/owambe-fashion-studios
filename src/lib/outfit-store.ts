@@ -4,7 +4,7 @@ import { SEED_OUTFITS } from "./seed-outfits";
 const DB_NAME = "owambe_studio_db";
 const DB_VERSION = 1;
 const STORE_NAME = "outfits";
-const SEED_FLAG_KEY = "owambe_seeded_v1";
+const SEED_FLAG_KEY = "owambe_seeded_v2";
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -44,9 +44,13 @@ export async function getAllOutfits(): Promise<OutfitItem[]> {
     db.close();
 
     const hasSeeded = window.localStorage.getItem(SEED_FLAG_KEY) === "1";
-    if (!hasSeeded && items.length === 0) {
+    if (!hasSeeded) {
       await seedDefaults();
-      return [...SEED_OUTFITS];
+      const tx2 = (await openDatabase()).transaction(STORE_NAME, "readonly");
+      const merged = (await txPromise(tx2.objectStore(STORE_NAME).getAll())) as OutfitItem[];
+      return merged.sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+      );
     }
 
     return items.sort(

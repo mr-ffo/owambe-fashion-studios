@@ -98,6 +98,7 @@ export const TESTIMONIALS = [
     name: "Mrs. Adebayo Oluwabukumi",
     role: "Entrepreneur, Lagos",
     initials: "AO",
+    avatar: "/images/testimony-adebayo.png",
     occasion: "Wedding Couture",
   },
   {
@@ -106,6 +107,7 @@ export const TESTIMONIALS = [
     name: "Folarin Favour O.",
     role: "Full Stack Developer, Lagos",
     initials: "FF",
+    avatar: "/images/testimony-folarin.jpg",
     occasion: "Custom Tailoring",
   },
 ] as const;
