@@ -15,7 +15,7 @@ export function ServicesSection() {
             Crafted Around Your Occasion
           </p>
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl text-ivory">
-            Bespoke Tailoring <span className="italic gold-text">Services</span>
+            Blezstiches Tailoring <span className="italic gold-text">Services</span>
           </h2>
           <p className="text-sand mt-4 text-sm sm:text-base leading-relaxed">
             No generic sizing or rushed seams. Whether you are walking down the aisle,

@@ -3,7 +3,7 @@ import type { OutfitCategory } from "./types";
 export const SITE_CONFIG = {
   name: "Owambe Fashion Studio",
   shortName: "Owambe",
-  tagline: "Bespoke Couture & Tailoring — Crafted in Ota, Shipped Worldwide",
+  tagline: "Blezstiches Couture & Tailoring — Crafted in Ota, Shipped Worldwide",
   url: "https://owambe-fashion-studio.netlify.app",
   phone: "+234 808 619 7574",
   whatsappNumber: "2348086197574",
@@ -27,7 +27,7 @@ export const SITE_CONFIG = {
   festiveSeason: {
     badge: "New Year 2027 Festive Edit",
     banner:
-      "New Year 2027 Festive Slots Open — Express 5-Day Bespoke Tailoring & Worldwide Shipping",
+      "New Year 2027 Festive Slots Open — Express 5-Day Blezstiches Tailoring & Worldwide Shipping",
   },
 } as const;
 

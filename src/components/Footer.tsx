@@ -22,7 +22,7 @@ export function Footer() {
                 Owambe <span className="italic gold-text">Fashion Studio</span>
               </h2>
               <p className="text-sm text-sand mt-3 max-w-md leading-relaxed">
-                Crafting bespoke bridal couture, festive evening gowns, Aso Ebi,
+                Crafting Blezstiches bridal couture, festive evening gowns, Aso Ebi,
                 executive office wear, and ready-to-wear outfits tailored to perfection.
               </p>
             </div>

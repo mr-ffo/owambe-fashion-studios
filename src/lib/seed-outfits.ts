@@ -67,8 +67,8 @@ export const SEED_OUTFITS: OutfitItem[] = [
     category: "Ready-to-Wear",
     price: "From $65",
     description:
-      "Watch our bespoke tailoring in motion—real studio craftsmanship highlighting fit, drape, and movement for festive celebrations.",
-    fabric: "Custom Bespoke Finish",
+      "Watch our Blezstiches tailoring in motion—real studio craftsmanship highlighting fit, drape, and movement for festive celebrations.",
+    fabric: "Custom Blezstiches Finish",
     mediaType: "video",
     mediaUrl: "/videos/studio-showcase.mp4",
     socialVideoUrl: "https://www.tiktok.com/@owambe_fashion_studio",

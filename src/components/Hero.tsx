@@ -122,7 +122,7 @@ export function Hero() {
                   <ShieldCheck className="w-3.5 h-3.5 text-gold" /> From $50
                 </span>
                 <span className="text-[11px] text-sand">
-                  Transparent bespoke quotes
+                  Transparent Blezstiches quotes
                 </span>
               </div>
             </motion.div>

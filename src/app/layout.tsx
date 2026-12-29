@@ -11,14 +11,14 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_CONFIG.url),
   title: {
-    default: "Owambe Fashion Studio — Bespoke Bridal, Festive & Party Tailoring",
+    default: "Owambe Fashion Studio — Blezstiches Bridal, Festive & Party Tailoring",
     template: "%s | Owambe Fashion Studio",
   },
   description:
-    "Luxury bespoke tailoring in Ota, Ogun State with worldwide shipping. Custom wedding gowns, bridal & bridesmaid dresses, festive Aso Ebi, office tailoring, and ready-to-wear outfits crafted to your exact measurements.",
+    "Luxury Blezstiches tailoring in Ota, Ogun State with worldwide shipping. Custom wedding gowns, bridal & bridesmaid dresses, festive Aso Ebi, office tailoring, and ready-to-wear outfits crafted to your exact measurements.",
   keywords: [
     "Owambe Fashion Studio",
-    "bespoke tailor Nigeria",
+    "Blezstiches tailor Nigeria",
     "wedding dress tailor Ota",
     "bridal gown Lagos",
     "Aso Ebi tailor",
@@ -35,9 +35,9 @@ export const metadata: Metadata = {
     type: "website",
     url: SITE_CONFIG.url,
     siteName: SITE_CONFIG.name,
-    title: "Owambe Fashion Studio — Bespoke Couture for Every Celebration",
+    title: "Owambe Fashion Studio — Blezstiches Couture for Every Celebration",
     description:
-      "Refined bespoke tailoring for weddings, festive New Year 2027 celebrations, Aso Ebi, office wear, and ready-to-wear pieces. Local & international fittings.",
+      "Refined Blezstiches tailoring for weddings, festive New Year 2027 celebrations, Aso Ebi, office wear, and ready-to-wear pieces. Local & international fittings.",
     images: [
       {
         url: "/images/hero-festive-gown.jpg",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Owambe Fashion Studio — Bespoke Bridal & Festive Tailoring",
+    title: "Owambe Fashion Studio — Blezstiches Bridal & Festive Tailoring",
     description:
       "Custom wedding gowns, festive Aso Ebi, executive office wear & ready-to-wear outfits. Crafted in Ota, shipped worldwide.",
     images: ["/images/hero-festive-gown.jpg"],
@@ -72,7 +72,7 @@ const jsonLd = {
   "@id": `${SITE_CONFIG.url}/#business`,
   name: SITE_CONFIG.name,
   description:
-    "Expert bespoke tailoring for wedding gowns, bridal & bridesmaid dresses, festive party wear, Aso Ebi, office wear, casual outfits, and ready-to-wear pieces. Serving local and international clients.",
+    "Expert Blezstiches tailoring for wedding gowns, bridal & bridesmaid dresses, festive party wear, Aso Ebi, office wear, casual outfits, and ready-to-wear pieces. Serving local and international clients.",
   url: SITE_CONFIG.url,
   telephone: SITE_CONFIG.phone,
   priceRange: "From $50",
@@ -92,7 +92,7 @@ const jsonLd = {
   ],
   hasOfferCatalog: {
     "@type": "OfferCatalog",
-    name: "Bespoke Tailoring Services",
+    name: "Blezstiches Tailoring Services",
     itemListElement: [
       {
         "@type": "Offer",

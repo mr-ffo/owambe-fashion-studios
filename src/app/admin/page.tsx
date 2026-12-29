@@ -36,10 +36,6 @@ import {
   isValidHttpUrl,
 } from "@/lib/social";
 
-const ADMIN_PASSCODE =
-  process.env.NEXT_PUBLIC_ADMIN_PASSCODE || "owambe2026";
-const SESSION_KEY = "owambe_admin_unlocked";
-
 interface FormState {
   id: string | null;
   name: string;
@@ -69,8 +65,11 @@ const EMPTY_FORM: FormState = {
 };
 
 export default function AdminStudioPage() {
+  const [checkingSession, setCheckingSession] = useState(true);
   const [unlocked, setUnlocked] = useState(false);
+  const [emailInput, setEmailInput] = useState("");
   const [passInput, setPassInput] = useState("");
+  const [loggingIn, setLoggingIn] = useState(false);
   const [authError, setAuthError] = useState("");
 
   const [outfits, setOutfits] = useState<OutfitItem[]>([]);
@@ -88,11 +87,21 @@ export default function AdminStudioPage() {
   const importInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      if (window.sessionStorage.getItem(SESSION_KEY) === "1") {
-        setUnlocked(true);
-      }
-    }
+    let active = true;
+    fetch("/api/admin/session", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data: { authenticated?: boolean }) => {
+        if (active) setUnlocked(Boolean(data.authenticated));
+      })
+      .catch(() => {
+        if (active) setUnlocked(false);
+      })
+      .finally(() => {
+        if (active) setCheckingSession(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
@@ -112,21 +121,41 @@ export default function AdminStudioPage() {
     }, 3600);
   }
 
-  function handleUnlock(e: React.FormEvent) {
+  async function handleUnlock(e: React.FormEvent) {
     e.preventDefault();
-    if (passInput.trim() === ADMIN_PASSCODE) {
+    setAuthError("");
+    setLoggingIn(true);
+    try {
+      const res = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: emailInput.trim(),
+          password: passInput,
+        }),
+      });
+      const data = (await res.json()) as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setAuthError(data.error || "Invalid email or password.");
+        return;
+      }
       setUnlocked(true);
-      setAuthError("");
-      window.sessionStorage.setItem(SESSION_KEY, "1");
-    } else {
-      setAuthError("Incorrect studio passcode. Try again.");
+      setPassInput("");
+    } catch {
+      setAuthError("Unable to reach authentication server. Please try again.");
+    } finally {
+      setLoggingIn(false);
     }
   }
 
-  function handleLogout() {
-    setUnlocked(false);
-    setPassInput("");
-    window.sessionStorage.removeItem(SESSION_KEY);
+  async function handleLogout() {
+    try {
+      await fetch("/api/admin/logout", { method: "POST" });
+    } finally {
+      setUnlocked(false);
+      setEmailInput("");
+      setPassInput("");
+    }
   }
 
   async function handleFileSelected(file: File | undefined) {
@@ -306,6 +335,16 @@ export default function AdminStudioPage() {
     });
   }, [outfits, filterCat, query]);
 
+  if (checkingSession) {
+    return (
+      <div className="min-h-screen bg-obsidian flex items-center justify-center p-5 bg-festive-radial">
+        <div className="glass-panel rounded-3xl px-8 py-6 text-sm text-sand tracking-wide">
+          Checking studio session...
+        </div>
+      </div>
+    );
+  }
+
   if (!unlocked) {
     return (
       <div className="min-h-screen bg-obsidian flex items-center justify-center p-5 bg-festive-radial">
@@ -326,30 +365,45 @@ export default function AdminStudioPage() {
               Owambe <span className="italic gold-text">Admin Studio</span>
             </h1>
             <p className="text-sm text-sand leading-relaxed">
-              Sign in to upload newly sewn outfits, photos, videos, and social reel links.
+              Sign in with your studio account to upload and manage outfits.
             </p>
           </div>
 
           <form onSubmit={handleUnlock} className="space-y-4">
             <div>
               <label
-                htmlFor="studio-passcode"
+                htmlFor="studio-email"
                 className="block text-xs uppercase tracking-[0.16em] text-sand mb-2"
               >
-                Studio Passcode
+                Email
               </label>
               <input
-                id="studio-passcode"
-                type="password"
-                value={passInput}
-                onChange={(e) => setPassInput(e.target.value)}
-                placeholder="Enter passcode"
+                id="studio-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={emailInput}
+                onChange={(e) => setEmailInput(e.target.value)}
                 className="w-full rounded-2xl bg-obsidian/80 border border-gold/25 px-4 py-3.5 text-sm text-ivory focus:outline-none focus:border-gold"
               />
-              <p className="text-[11px] text-sand/70 mt-2">
-                Default passcode: <code className="text-gold-light">owambe2026</code>{" "}
-                (change via <code>NEXT_PUBLIC_ADMIN_PASSCODE</code>).
-              </p>
+            </div>
+
+            <div>
+              <label
+                htmlFor="studio-password"
+                className="block text-xs uppercase tracking-[0.16em] text-sand mb-2"
+              >
+                Password
+              </label>
+              <input
+                id="studio-password"
+                type="password"
+                required
+                autoComplete="current-password"
+                value={passInput}
+                onChange={(e) => setPassInput(e.target.value)}
+                className="w-full rounded-2xl bg-obsidian/80 border border-gold/25 px-4 py-3.5 text-sm text-ivory focus:outline-none focus:border-gold"
+              />
             </div>
 
             {authError && (
@@ -361,9 +415,10 @@ export default function AdminStudioPage() {
 
             <button
               type="submit"
-              className="w-full rounded-full bg-gold-gradient py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-obsidian shadow-gold hover:brightness-110 transition"
+              disabled={loggingIn}
+              className="w-full rounded-full bg-gold-gradient py-3.5 text-xs font-semibold uppercase tracking-[0.16em] text-obsidian shadow-gold hover:brightness-110 transition disabled:opacity-60"
             >
-              Enter Studio
+              {loggingIn ? "Signing In..." : "Sign In"}
             </button>
           </form>
         </div>

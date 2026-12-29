@@ -18,7 +18,7 @@ export function ProcessSection() {
               <div className="relative aspect-[3/4] rounded-[28px] overflow-hidden border border-gold/25 shadow-card bg-surface">
                 <Image
                   src="/images/atelier-craftsmanship.jpg"
-                  alt="Bespoke tailoring atelier tools and pearl-beaded French lace"
+                  alt="Blezstiches tailoring atelier tools and pearl-beaded French lace"
                   fill
                   className="object-cover"
                   sizes="(max-width: 1024px) 90vw, 480px"

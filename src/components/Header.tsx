@@ -27,7 +27,7 @@ export function Header() {
   }, []);
 
   const bookUrl = buildWhatsAppUrl(
-    "Hello Owambe Fashion Studio, I would like to book a bespoke outfit for the festive season."
+    "Hello Owambe Fashion Studio, I would like to book a Blezstiches outfit for the festive season."
   );
 
   return (
@@ -58,7 +58,7 @@ export function Header() {
               Owambe <span className="italic gold-text">Studio</span>
             </span>
             <span className="text-[10px] tracking-[0.26em] uppercase text-sand mt-1">
-              Bespoke Fashion House
+              Blezstiches Fashion House
             </span>
           </Link>
 
