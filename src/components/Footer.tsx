@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { MapPin, Phone, MessageCircle, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
+import { MapPin, Phone, MessageCircle, ArrowUpRight, Lock } from "lucide-react";
 import { SITE_CONFIG, buildWhatsAppUrl } from "@/lib/site-config";
 
 export function Footer() {
@@ -140,9 +141,19 @@ export function Footer() {
         </div>
 
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-sand/70">
-          <p>
-            &copy; {year} {SITE_CONFIG.name}. All rights reserved.
-          </p>
+          <div className="flex items-center gap-3">
+            <p>
+              &copy; {year} {SITE_CONFIG.name}. All rights reserved.
+            </p>
+            <Link
+              href="/admin"
+              aria-label="Studio Sign In"
+              title="Studio Sign In"
+              className="inline-flex items-center justify-center w-7 h-7 rounded-full border border-gold/15 text-sand/45 hover:text-gold-light hover:border-gold/40 transition-colors"
+            >
+              <Lock className="w-3 h-3" />
+            </Link>
+          </div>
           <p>Crafted in Ota, Ogun State · Local &amp; Worldwide Shipping</p>
         </div>
       </div>
