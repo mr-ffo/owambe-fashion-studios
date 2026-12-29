@@ -12,7 +12,7 @@ import {
   Plus,
 } from "lucide-react";
 import type { OutfitCategory, OutfitItem } from "@/lib/types";
-import { OUTFIT_CATEGORIES, buildWhatsAppUrl } from "@/lib/site-config";
+import { OUTFIT_CATEGORIES, SITE_CONFIG, buildWhatsAppUrl } from "@/lib/site-config";
 import { getAllOutfits } from "@/lib/outfit-store";
 import {
   detectSocialPlatform,
@@ -21,31 +21,90 @@ import {
 } from "@/lib/social";
 import { Tilt3DCard } from "./Tilt3DCard";
 
+function getStyleShareUrl(itemId: string): string {
+  const base =
+    typeof window !== "undefined" && window.location.origin
+      ? window.location.origin
+      : SITE_CONFIG.url;
+  return `${base}/?style=${encodeURIComponent(itemId)}#lookbook`;
+}
+
+function buildOrderWhatsAppMessage(item: OutfitItem, customNote?: string): string {
+  const styleLink = getStyleShareUrl(item.id);
+  const parts = [
+    "Hello Owambe Fashion Studio, I would love to order this style:",
+    `• Style: ${item.name}`,
+    `• Category: ${item.category}`,
+    item.price ? `• Listed Price: ${item.price}` : "",
+    `• Style Link: ${styleLink}`,
+  ];
+
+  if (item.socialVideoUrl) {
+    parts.push(`• Reference Video: ${item.socialVideoUrl}`);
+  } else if (item.mediaUrl.startsWith("http")) {
+    parts.push(`• Reference Media: ${item.mediaUrl}`);
+  }
+
+  if (customNote && customNote.trim()) {
+    parts.push(`• My Message: ${customNote.trim()}`);
+  }
+
+  return parts.filter(Boolean).join("\n");
+}
+
 export function LookbookSection() {
   const [outfits, setOutfits] = useState<OutfitItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<"All" | OutfitCategory>(
     "All"
   );
   const [activeItem, setActiveItem] = useState<OutfitItem | null>(null);
+  const [orderMessage, setOrderMessage] = useState("");
 
   useEffect(() => {
     let mounted = true;
+
     const load = async () => {
       try {
         const data = await getAllOutfits();
-        if (mounted) setOutfits(data);
+        if (!mounted) return;
+        setOutfits(data);
+
+        // Open matching style modal when coming from a WhatsApp share link (?style=id)
+        const params = new URLSearchParams(window.location.search);
+        const styleId = params.get("style");
+        if (styleId) {
+          const matched = data.find((item) => item.id === styleId);
+          if (matched) setActiveItem(matched);
+        }
       } finally {
         if (mounted) setLoading(false);
       }
     };
+
     load();
+
+    // Only show Upload button if the current browser has a valid admin session
+    fetch("/api/admin/session", { cache: "no-store" })
+      .then((res) => res.json())
+      .then((data: { authenticated?: boolean }) => {
+        if (mounted) setIsAdmin(Boolean(data.authenticated));
+      })
+      .catch(() => {
+        if (mounted) setIsAdmin(false);
+      });
+
     window.addEventListener("owambe:outfits-updated", load);
     return () => {
       mounted = false;
       window.removeEventListener("owambe:outfits-updated", load);
     };
   }, []);
+
+  useEffect(() => {
+    setOrderMessage("");
+  }, [activeItem?.id]);
 
   const filtered = useMemo(() => {
     if (selectedCategory === "All") return outfits;
@@ -55,7 +114,10 @@ export function LookbookSection() {
   const filterOptions: Array<"All" | OutfitCategory> = ["All", ...OUTFIT_CATEGORIES];
 
   return (
-    <section id="lookbook" className="relative py-24 sm:py-28 bg-espresso/60 border-y border-gold/10">
+    <section
+      id="lookbook"
+      className="relative py-24 sm:py-28 bg-espresso/60 border-y border-gold/10"
+    >
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         {/* Heading */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
@@ -68,16 +130,18 @@ export function LookbookSection() {
             </h2>
             <p className="text-sand mt-3 text-sm sm:text-base leading-relaxed">
               Every piece is cut and finished in-house. Tap any look to view details,
-              watch the movement video, or request your own custom fit on WhatsApp.
+              watch the movement video, or send the exact style link straight to WhatsApp.
             </p>
           </div>
-          <Link
-            href="/admin"
-            className="self-start md:self-auto inline-flex items-center gap-2 rounded-full border border-gold/30 px-4 py-2 text-xs uppercase tracking-[0.14em] text-gold-light hover:bg-gold/10 transition"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            Upload New Piece
-          </Link>
+          {isAdmin && (
+            <Link
+              href="/admin"
+              className="self-start md:self-auto inline-flex items-center gap-2 rounded-full border border-gold/30 px-4 py-2 text-xs uppercase tracking-[0.14em] text-gold-light hover:bg-gold/10 transition"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Upload New Piece
+            </Link>
+          )}
         </div>
 
         {/* Filter Chips */}
@@ -121,26 +185,28 @@ export function LookbookSection() {
         ) : filtered.length === 0 ? (
           <div className="glass-panel rounded-3xl p-12 text-center">
             <p className="font-display text-2xl text-ivory mb-2">
-              No pieces in &ldquo;{selectedCategory}&rdquo; yet
+              New &ldquo;{selectedCategory}&rdquo; pieces coming soon
             </p>
             <p className="text-sm text-sand mb-6">
-              Upload new designs directly from the Admin Studio and they appear here immediately.
+              Want a custom outfit in this category? Chat with our tailor directly on WhatsApp.
             </p>
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-2 rounded-full bg-gold-gradient px-6 py-3 text-xs font-semibold uppercase tracking-wider text-obsidian"
+            <a
+              href={buildWhatsAppUrl(
+                `Hello Owambe Fashion Studio, I would like to request a custom "${selectedCategory}" outfit.`
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-gold-gradient px-6 py-3 text-xs font-semibold uppercase tracking-wider text-obsidian shadow-gold hover:brightness-110 transition"
             >
-              <Plus className="w-4 h-4" />
-              Open Admin Studio
-            </Link>
+              <MessageCircle className="w-4 h-4" />
+              Request Custom Style
+            </a>
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {filtered.map((item, idx) => {
               const socialPlatform = detectSocialPlatform(item.socialVideoUrl);
-              const waUrl = buildWhatsAppUrl(
-                `Hello Owambe Fashion Studio, I love "${item.name}" (${item.category}) from your Lookbook. I would like to book this style in my size.`
-              );
+              const waUrl = buildWhatsAppUrl(buildOrderWhatsAppMessage(item));
 
               return (
                 <motion.article
@@ -343,19 +409,36 @@ export function LookbookSection() {
                       <p className="text-sm text-ivory mt-1">{activeItem.fabric}</p>
                     </div>
                   )}
+
+                  <div>
+                    <label
+                      htmlFor="order-note"
+                      className="block text-[10px] uppercase tracking-[0.18em] text-gold mb-2"
+                    >
+                      Your Message (Size, Color, Date)
+                    </label>
+                    <textarea
+                      id="order-note"
+                      rows={2}
+                      value={orderMessage}
+                      onChange={(e) => setOrderMessage(e.target.value)}
+                      placeholder="e.g. Size 10, wine red, needed by Jan 5..."
+                      className="w-full rounded-2xl bg-obsidian/75 border border-gold/20 px-3.5 py-2.5 text-xs text-ivory placeholder:text-sand/45 focus:outline-none focus:border-gold resize-none"
+                    />
+                  </div>
                 </div>
 
                 <div className="flex flex-col gap-3">
                   <a
                     href={buildWhatsAppUrl(
-                      `Hello Owambe Fashion Studio, I would like to sew "${activeItem.name}" (${activeItem.category}) tailored to my measurements.`
+                      buildOrderWhatsAppMessage(activeItem, orderMessage)
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 rounded-full bg-gold-gradient py-3.5 px-6 text-xs font-semibold uppercase tracking-[0.14em] text-obsidian shadow-gold hover:brightness-110 transition"
                   >
                     <MessageCircle className="w-4 h-4" />
-                    Request This Fit on WhatsApp
+                    Send Style & Message on WhatsApp
                   </a>
 
                   {activeItem.socialVideoUrl && (

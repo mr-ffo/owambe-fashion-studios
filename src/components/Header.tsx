@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Menu, X, Sparkles, Lock, MessageCircle } from "lucide-react";
+import { Menu, X, Sparkles, MessageCircle } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import { SITE_CONFIG, buildWhatsAppUrl } from "@/lib/site-config";
 
@@ -75,14 +75,6 @@ export function Header() {
           </nav>
 
           <div className="hidden lg:flex items-center gap-3">
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1.5 text-xs tracking-wider uppercase text-sand hover:text-gold-light px-3 py-2 rounded-full border border-gold/15 hover:border-gold/40 transition-colors"
-              title="Studio Admin"
-            >
-              <Lock className="w-3.5 h-3.5" />
-              Admin
-            </Link>
             <a
               href={bookUrl}
               target="_blank"
@@ -126,20 +118,12 @@ export function Header() {
                   {link.label}
                 </a>
               ))}
-              <div className="flex items-center gap-3 pt-2">
-                <Link
-                  href="/admin"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-full border border-gold/30 py-3 text-xs uppercase tracking-wider text-gold-light"
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                  Admin Studio
-                </Link>
+              <div className="pt-2">
                 <a
                   href={bookUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-gold-gradient py-3 text-xs font-semibold uppercase tracking-wider text-obsidian"
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-gold-gradient py-3 text-xs font-semibold uppercase tracking-wider text-obsidian"
                 >
                   <MessageCircle className="w-3.5 h-3.5" />
                   Book Now

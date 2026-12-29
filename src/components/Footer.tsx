@@ -1,8 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
-import { MapPin, Phone, MessageCircle, Lock, ArrowUpRight } from "lucide-react";
+import { MapPin, Phone, MessageCircle, ArrowUpRight } from "lucide-react";
 import { SITE_CONFIG, buildWhatsAppUrl } from "@/lib/site-config";
 
 export function Footer() {
@@ -53,13 +52,6 @@ export function Footer() {
                 <MessageCircle className="w-4 h-4" />
                 Chat on WhatsApp
               </a>
-              <Link
-                href="/admin"
-                className="inline-flex items-center gap-1.5 rounded-full border border-gold/25 px-5 py-3 text-xs uppercase tracking-[0.14em] text-sand hover:text-gold-light hover:border-gold/50 transition"
-              >
-                <Lock className="w-3.5 h-3.5" />
-                Admin Studio
-              </Link>
             </div>
           </div>
 
